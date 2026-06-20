@@ -21,37 +21,37 @@ SAMPLE_RATE = 16000
 
 CUSTOM_CSS = """
 body {
-  font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+  font-family: 'Inter', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
   background:
-    radial-gradient(circle at 18% 0%, rgba(33, 150, 136, .16), transparent 30%),
-    linear-gradient(180deg, #f7fbfb 0%, #eef4f2 100%);
+    radial-gradient(circle at 18% 0%, rgba(33, 150, 136, .12), transparent 30%),
+    linear-gradient(180deg, #f2f7f5 0%, #e5edea 100%);
 }
 .gradio-container {
-  max-width: 1280px !important;
+  max-width: 1220px !important;
 }
 .app-hero {
-  background: linear-gradient(135deg, #183c3d 0%, #2f6f68 58%, #f0b35b 100%);
+  background: linear-gradient(135deg, #0f2b2d 0%, #205752 58%, #e0a34c 100%);
   color: #fff;
-  border-radius: 14px;
-  padding: 16px 22px;
-  margin-bottom: 10px;
-  box-shadow: 0 10px 24px rgba(18, 45, 43, .14);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 26px rgba(15, 43, 45, .15);
 }
 .app-hero h1 {
-  font-size: 1.65rem;
-  line-height: 1.15;
+  font-size: 1.8rem;
+  line-height: 1.2;
   margin: 0 0 6px;
-  letter-spacing: 0;
+  letter-spacing: -0.5px;
 }
 .app-hero p {
   margin: 0;
   color: rgba(255, 255, 255, .9);
-  font-size: .95rem;
+  font-size: .98rem;
 }
 .designer {
   display: inline-block;
   margin-top: 10px;
-  padding: 5px 10px;
+  padding: 5px 12px;
   border: 1px solid rgba(255, 255, 255, .36);
   border-radius: 999px;
   background: rgba(255, 255, 255, .12);
@@ -59,50 +59,55 @@ body {
   font-size: .84rem;
 }
 .step-box {
-  background: rgba(255, 255, 255, .92);
-  border-radius: 10px;
-  padding: 14px;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 12px;
+  padding: 16px;
   margin: 6px 0;
-  border: 1px solid #dbe7e3;
-  box-shadow: 0 8px 18px rgba(28, 66, 61, .07);
+  border: 1px solid #d4e2de;
+  box-shadow: 0 6px 20px rgba(15, 43, 45, 0.04);
+  transition: all 0.25s ease;
+}
+.step-box:hover {
+  box-shadow: 0 8px 24px rgba(15, 43, 45, 0.07);
 }
 .sample-text {
-  background: #fff8e8;
-  border: 1px solid #efd39d;
-  border-left: 4px solid #d99226;
-  border-radius: 8px;
+  background: #fff9ed;
+  border: 1px solid #f2dbb1;
+  border-left: 4px solid #e09f3e;
+  border-radius: 10px;
   padding: 12px 14px;
   font-size: .95rem;
-  line-height: 1.75;
-  color: #2f332f;
-  max-height: 260px;
+  line-height: 1.8;
+  color: #2b302c;
+  max-height: 480px;
   overflow-y: auto;
 }
 .sample-text p {
-  margin: 0 0 9px;
+  margin: 0 0 10px;
 }
 .sample-text p:last-child {
   margin-bottom: 0;
 }
-.compact-title h2,
 .compact-title h3 {
   margin-top: 0 !important;
   margin-bottom: 8px !important;
+  font-weight: 700;
+  color: #0f2b2d;
 }
 .compact-status textarea {
-  min-height: 88px !important;
+  min-height: 60px !important;
 }
 .compact-generate textarea {
-  min-height: 122px !important;
+  min-height: 90px !important;
 }
 .footer-note {
   text-align: center;
-  margin-top: 8px;
+  margin-top: 12px;
   padding: 8px;
   color: #65706c;
-  font-size: .82rem;
+  font-size: .84rem;
 }
-.success-msg { color:#2d8a56; font-weight:bold; }
+.success-msg { color:#227847; font-weight:bold; }
 """
 
 
@@ -197,9 +202,20 @@ def on_save(audio_mic, audio_upload, voice_name):
         ), build_voice_update(name)
     except Exception as e:
         return f"❌ 儲存失敗：{e}", build_voice_update()
-
-
-def on_generate(voice_name, text_input, uploaded_text_file):
+def on_generate(
+    voice_name,
+    text_input,
+    uploaded_text_file,
+    inference_timesteps,
+    cfg_value,
+    denoise,
+    normalize,
+    pitch,
+    speed,
+    eq_mode,
+    emotion,
+    rhythm,
+):
     if not voice_name:
         return "⚠️ 請先錄製或選擇一個聲音。", None
 
@@ -229,7 +245,25 @@ def on_generate(voice_name, text_input, uploaded_text_file):
         voice_name,
         "--output",
         output_path,
+        "--inference-timesteps",
+        str(int(inference_timesteps)),
+        "--cfg-value",
+        str(float(cfg_value)),
+        "--pitch",
+        str(float(pitch)),
+        "--speed",
+        str(float(speed)),
+        "--eq-mode",
+        eq_mode,
+        "--emotion",
+        emotion,
+        "--rhythm",
+        rhythm,
     ]
+    if denoise:
+        command.append("--denoise")
+    if normalize:
+        command.append("--normalize")
 
     try:
         result = subprocess.run(
@@ -252,6 +286,25 @@ def on_generate(voice_name, text_input, uploaded_text_file):
         f"音檔位置：{output_path}\n\n"
         f"{log}"
     ), output_path
+
+def on_delete_voice(voice_name):
+    if not voice_name:
+        gr.Warning("⚠️ 請先選擇要刪除的聲音。")
+        return build_voice_update()
+
+    vdir = os.path.join(REPO_DIR, "voices", voice_name)
+    if not os.path.exists(vdir):
+        gr.Warning(f"⚠️ 找不到「{voice_name}」的聲音檔案。")
+        return build_voice_update()
+
+    try:
+        import shutil
+        shutil.rmtree(vdir)
+        gr.Info(f"🗑️ 已成功刪除聲音「{voice_name}」。")
+    except Exception as e:
+        gr.Warning(f"❌ 刪除失敗：{e}")
+
+    return build_voice_update()
 
 
 def build_ui():
@@ -282,43 +335,111 @@ def build_ui():
                     audio_upload = gr.Audio(label="", type="numpy", sources=["upload"], show_label=False)
                 save_msg = gr.Textbox(
                     label="儲存狀態",
-                    lines=3,
+                    lines=2,
                     interactive=False,
                     elem_classes="compact-status",
                 )
 
-            with gr.Column(elem_classes="step-box"):
-                gr.Markdown("### 2. 請念這段文字", elem_classes="compact-title")
-                gr.HTML(sample_text_html(sample_text))
+            with gr.Column():
+                with gr.Column(elem_classes="step-box"):
+                    gr.Markdown("### 2. 請念這段文字", elem_classes="compact-title")
+                    gr.HTML(sample_text_html(sample_text))
+
+                with gr.Column(elem_classes="step-box"):
+                    gr.Markdown("### 4. 參數調整", elem_classes="compact-title")
+                    with gr.Accordion("📥 輸入與模型設定 (品質與速度)", open=False):
+                        with gr.Row():
+                            inference_timesteps = gr.Slider(
+                                label="聲音精緻度 (步數)",
+                                minimum=5,
+                                maximum=50,
+                                step=1,
+                                value=10,
+                            )
+                            cfg_value = gr.Slider(
+                                label="聲音還原度 (CFG)",
+                                minimum=1.0,
+                                maximum=5.0,
+                                step=0.1,
+                                value=2.0,
+                            )
+                        with gr.Row():
+                            denoise = gr.Checkbox(label="降噪參考音", value=False)
+                            normalize = gr.Checkbox(label="文字正規化", value=False)
+
+                    with gr.Accordion("📤 輸出與後處理設定 (聲音效果)", open=False):
+                        with gr.Row():
+                            pitch = gr.Slider(
+                                label="音調調整 (半音)",
+                                minimum=-5.0,
+                                maximum=5.0,
+                                step=0.5,
+                                value=0.0,
+                            )
+                            speed = gr.Slider(
+                                label="語音速度 (1.0為正常)",
+                                minimum=0.5,
+                                maximum=2.0,
+                                step=0.1,
+                                value=1.0,
+                            )
+                        with gr.Row():
+                            eq_mode = gr.Dropdown(
+                                choices=[("預設 (無)", "none"), ("清晰高音", "clarity"), ("溫慢低音", "warm"), ("廣播電話", "telephone")],
+                                value="none",
+                                label="音質/等化器",
+                            )
+                            emotion = gr.Dropdown(
+                                choices=[("預設", "none"), ("歡快", "laughter"), ("無奈", "sigh"), ("緊張", "gasp")],
+                                value="none",
+                                label="情緒",
+                            )
+                            rhythm = gr.Dropdown(
+                                choices=[("預設", "none"), ("自然停頓", "uv_break"), ("多停頓", "lbreak")],
+                                value="none",
+                                label="節奏",
+                            )
 
             with gr.Column(elem_classes="step-box"):
                 gr.Markdown("### 3. 生成語音", elem_classes="compact-title")
-                voice_dropdown = gr.Dropdown(
-                    choices=voices,
-                    value=voices[0] if voices else None,
-                    label="已錄製聲音",
-                    interactive=True,
-                )
-                refresh_btn = gr.Button("🔄 重新整理聲音清單")
+                with gr.Row():
+                    voice_dropdown = gr.Dropdown(
+                        choices=voices,
+                        value=voices[0] if voices else None,
+                        label="已錄製聲音",
+                        interactive=True,
+                        scale=3,
+                    )
+                    refresh_btn = gr.Button("🔄", variant="secondary", scale=1)
+                    delete_voice_btn = gr.Button("🗑️ 刪除", variant="stop", scale=1)
+                
                 generate_text = gr.Textbox(
                     label="要生成的文字",
                     placeholder="例如：大家好，今天想和你分享一個好用的 AI 工具。",
-                    lines=4,
+                    lines=3,
                     elem_classes="compact-generate",
                 )
-                text_file = gr.File(
-                    label="或上傳 .txt / .md 文字檔",
-                    file_types=[".txt", ".md"],
-                    type="filepath",
-                )
-                generate_btn = gr.Button("▶️ 生成語音檔案", variant="primary")
+                
+                with gr.Accordion("或上傳 .txt / .md 文字檔", open=False):
+                    text_file = gr.File(
+                        label="",
+                        file_types=[".txt", ".md"],
+                        type="filepath",
+                        show_label=False,
+                    )
+
+                generated_audio = gr.Audio(label="生成結果", type="filepath", interactive=False)
+                
+                with gr.Row():
+                    clear_btn = gr.Button("🗑️ 清除結果", variant="secondary")
+                    generate_btn = gr.Button("▶️ 生成語音檔案", variant="primary")
+                    
                 generate_msg = gr.Textbox(
                     label="生成狀態",
-                    lines=4,
+                    lines=2,
                     interactive=False,
                     elem_classes="compact-status",
                 )
-                generated_audio = gr.Audio(label="生成結果", type="filepath")
 
         save_btn.click(
             fn=on_save,
@@ -332,9 +453,37 @@ def build_ui():
             outputs=[voice_dropdown],
         )
 
+        delete_voice_btn.click(
+            fn=on_delete_voice,
+            inputs=[voice_dropdown],
+            outputs=[voice_dropdown],
+        )
+
         generate_btn.click(
             fn=on_generate,
-            inputs=[voice_dropdown, generate_text, text_file],
+            inputs=[
+                voice_dropdown,
+                generate_text,
+                text_file,
+                inference_timesteps,
+                cfg_value,
+                denoise,
+                normalize,
+                pitch,
+                speed,
+                eq_mode,
+                emotion,
+                rhythm,
+            ],
+            outputs=[generate_msg, generated_audio],
+        )
+
+        def on_clear():
+            return "", None
+
+        clear_btn.click(
+            fn=on_clear,
+            inputs=[],
             outputs=[generate_msg, generated_audio],
         )
 
