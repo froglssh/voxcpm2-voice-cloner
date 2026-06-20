@@ -1,132 +1,129 @@
 # VoxCPM2 Voice Cloner
 
-用 VoxCPM2 克隆你的聲音，生成任意語音。全自動安裝，自動偵測 GPU。
+一套以 VoxCPM2 為核心的本機語音錄製與語音生成工具。使用者可以先錄製參考聲音，再選擇已錄製的姓名，輸入文字或上傳文字檔，生成對應聲音的 WAV 音檔。
 
-**錄音走 UI，其他全部透過 AI Agent 自然語言操作。**
+設計者：臺北麗山高中林獻升老師
 
-## 特色
+## Features
 
-- **自動偵測 GPU**：NVIDIA CUDA / Intel Arc XPU / CPU 三種模式自動切換
-- ** Ultimate Cloning**：同時使用參考音 + 逐字稿，連語氣節奏都一起複製
-- **網頁錄音**：`app.py` 提供簡潔錄音介面（取名 → 看稿 → 錄音 → 儲存）
-- **自然語言操作**：錄完後，直接對 AI Agent 說「用王老師的聲音說一段話」，Agent 自動呼叫工具
-- **Apache-2.0 授權**：VoxCPM2 模型可商用
+- 單頁式 Gradio UI：錄音、儲存、選聲音、輸入文字、生成音檔在同一畫面完成。
+- 支援多個聲音姓名：每個聲音會儲存在 `voices/<name>/`。
+- 支援手動輸入文字或上傳 `.txt` / `.md` 文字檔。
+- Windows 一鍵安裝腳本：自動偵測 NVIDIA CUDA、Intel Arc XPU 或 CPU。
+- macOS 啟動與安裝腳本：適合 Apple Silicon / Intel Mac 的 CPU 模式測試與使用。
+- 內附 Codex skill：可讓 Codex 依自然語言指令呼叫本機語音生成流程。
 
-## 系統需求
+## Safety And Privacy
 
-- Windows 10/11（Linux/Mac 可自行調整 install 腳本）
-- Python 3.10–3.12（安裝腳本會用 uv 自動建立 3.12 環境）
-- 顯卡（擇一）：
-  - NVIDIA GPU（CUDA 12+，約 8GB VRAM）
-  - Intel Arc GPU（XPU，約 8GB VRAM，需自動 patch）
-  - 無獨顯也可用 CPU（較慢，RTF 約 8x）
-- 約 5GB 硬碟空間（模型權重）
-- 麥克風
+請只錄製並生成你本人或已取得明確同意者的聲音。`voices/`、`output/`、`.venv/`、模型權重與所有 WAV 檔都已加入 `.gitignore`，不會推送到公開 GitHub。
 
-## 快速開始（雙擊即可）
+首次生成語音時，VoxCPM2 可能需要下載約 5GB 模型權重。CPU 可以執行，但速度會明顯較慢。
 
-### 1. 安裝
+## Project Layout
 
-雙擊 `install.bat`（或 `install.ps1`）。自動完成所有設定。
-
-### 2. 錄音
-
-雙擊 `start.bat` → 瀏覽器打開 → 取名 → 對著麥克風念稿 → 儲存。
-
-### 3. 使用（透過 AI Agent）
-
-錄完後，直接對 AI Agent 說：
-
-```
-用王老師的聲音說「同學們早安，今天我們來上數學課」
-```
-
-Agent 會自動找到對應聲音、生成語音、回傳音檔。
-
-> 💡 本專案設計為 **AI Agent 工具包**，人類只做錄音，其他交給 Agent。
-5. 若為 Intel Arc，自動套用 XPU patch
-
-### 2. 錄製參考音
-
-有兩種方式：
-
-**方式 A：網頁介面（推薦）**
-
-```powershell
-.\.venv\Scripts\python.exe webui_record.py
-```
-
-瀏覽器自動開啟，有錄音按鈕、逐字稿顯示，錄完自動存檔。
-
-**方式 B：命令列**
-
-```powershell
-.\.venv\Scripts\python.exe record.py --voice 我的聲音
-```
-
-螢幕會顯示一段文字，對著麥克風自然地朗讀，念完按 Enter 停止。
-
-### 3. 生成克隆語音
-
-```powershell
-.\.venv\Scripts\python.exe clone.py "你好，這是我的克隆聲音。" --voice 我的聲音
-```
-
-或從文字檔生成：
-
-```powershell
-.\.venv\Scripts\python.exe clone.py --file my_script.txt
-```
-
-輸出檔案預設在 `output/cloned_voice.wav`。
-
-## 目錄結構
-
-```
+```text
 voxcpm2-voice-cloner/
-├── app.py                    # 錄音 UI（唯一介面）
-├── clone.py                  # Agent 工具：用聲音生成語音
-├── dialogue.py               # Agent 工具：多聲音對話
-├── record.py                 # 命令列錄音（備案）
-├── start.bat                 # 雙擊啟動錄音 UI
-├── install.bat               # 雙擊安裝
-├── install.ps1               # 自動偵測 GPU + 安裝依賴
-├── AGENTS.md                 # Agent 使用指南
-├── texts/sample_text.txt     # 錄音時朗讀的文字
-├── voices/                   # 已錄製的聲音（本地，不進版控）
-├── patches/                  # Intel Arc XPU 支援
-└── output/                   # 生成的語音
+├── app.py                         # 單頁式錄音與語音生成 UI
+├── clone.py                       # CLI：用已錄製聲音生成語音
+├── record.py                      # CLI：錄製參考音備案
+├── dialogue.py                    # 多聲音對話生成範例
+├── install.bat                    # Windows 安裝入口
+├── install.ps1                    # Windows 自動安裝邏輯
+├── start.bat                      # Windows 啟動入口
+├── start_mac.sh                   # macOS 啟動入口
+├── macos/                         # macOS 使用說明與輔助腳本
+├── windows/                       # Windows 使用說明
+├── codex-skills/my-voice-tts/     # Codex 自動語音生成 skill
+├── texts/sample_text.txt          # 錄音時朗讀的校準稿
+├── voices/                        # 本機聲音資料，不進版控
+└── output/                        # 生成音檔，不進版控
 ```
 
-## 命令列工具（替代方案，不需 GUI 時可用）
+## Windows Version
 
-## GPU 支援對照
+詳見 [windows/README.md](windows/README.md)。
 
-| GPU | 模式 | PyTorch | 需要 patch | 效能（參考） |
-|-----|------|---------|-----------|-------------|
-| NVIDIA (CUDA 12+) | cuda | cu128 wheel | 不需要 | RTF ~0.3（RTX 4090） |
-| Intel Arc (XPU) | xpu | xpu wheel | 需要（自動） | RTF ~2.0（Arc 140T） |
-| 無獨顯 | cpu | cpu wheel | 不需要 | RTF ~8.0 |
-
-> RTF = 生成 N 秒語音所需的時間倍率，越低越快。
-
-## Intel Arc (XPU) 注意事項
-
-VoxCPM2 官方目前只支援 NVIDIA CUDA。Intel Arc 的 XPU 支援透過 patch 實現：
-
-- `install.ps1` 會自動套用 patch
-- 若 `pip install -U voxcpm` 更新了套件，patch 會被覆蓋
-- 執行 `patches\repatch_xpu.ps1` 即可恢復：
+快速使用：
 
 ```powershell
-.\patches\repatch_xpu.ps1
+install.bat
+start.bat
 ```
 
-### 根治計畫
+瀏覽器開啟後：
 
-本專案已向 [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM) 提交 XPU 支援 PR（對應 [Issue #215](https://github.com/OpenBMB/VoxCPM/issues/215)）。官方合併後，patch 機制將自動退役，`pip install voxcpm` 即原生支援 Intel Arc。
+1. 在左欄輸入聲音姓名並錄音。
+2. 按「儲存聲音」。
+3. 在右欄選擇聲音姓名。
+4. 輸入文字或上傳文字檔。
+5. 按「生成語音檔案」。
 
-## 授權
+## macOS Version
 
-- VoxCPM2 模型與程式碼：[Apache-2.0](https://github.com/OpenBMB/VoxCPM/blob/main/LICENSE)（可商用）
-- 本專案腳本：MIT
+詳見 [macos/README.md](macos/README.md)。
+
+快速使用：
+
+```bash
+bash macos/install_macos.sh
+bash macos/start_macos.sh
+```
+
+或如果已經安裝好 `.venv`：
+
+```bash
+./start_mac.sh
+```
+
+## CLI Usage
+
+錄製參考音：
+
+```bash
+.venv/bin/python record.py --voice 我的聲音
+```
+
+用已錄製聲音生成語音：
+
+```bash
+.venv/bin/python clone.py "這是一段測試文字。" --voice 我的聲音 --output output/test.wav
+```
+
+從文字檔生成：
+
+```bash
+.venv/bin/python clone.py --file script.txt --voice 我的聲音 --output output/result.wav
+```
+
+## Codex Skill
+
+本專案附帶一個 Codex skill：
+
+```text
+codex-skills/my-voice-tts
+```
+
+安裝方式：
+
+```bash
+mkdir -p ~/.codex/skills
+cp -R codex-skills/my-voice-tts ~/.codex/skills/
+```
+
+使用方式：
+
+```text
+$my-voice-tts 用我的聲音產生以下文字：
+大家好，今天想和你分享一個好用的 AI 工具。
+```
+
+如果 skill 安裝在專案外，請在執行前讓 Codex 使用本專案路徑作為 `VOXCPM_PROJECT_DIR`。
+
+## Credits
+
+- VoxCPM2 / VoxCPM: [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM)
+- 本專案 UI 與自動化流程：臺北麗山高中林獻升老師
+
+## License
+
+本專案腳本與 UI 採 MIT License。VoxCPM2 模型與其原始程式碼依 OpenBMB/VoxCPM 的授權條款使用。

@@ -1,0 +1,7 @@
+interface:
+  display_name: "My Voice TTS"
+  short_description: "用本機 VoxCPM2 已錄製聲音產生語音"
+  default_prompt: "Use $my-voice-tts to generate a WAV audio file from the following text with my cloned voice."
+
+policy:
+  allow_implicit_invocation: true
