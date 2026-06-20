@@ -485,12 +485,12 @@ def build_ui():
                     gr.Info("🗑️ 已從系統中刪除生成音檔。")
                 except Exception as e:
                     gr.Warning(f"❌ 刪除實體檔案失敗：{e}")
-            return "", None
+            return "", None, "", None
 
         clear_btn.click(
             fn=on_clear,
             inputs=[generated_audio],
-            outputs=[generate_msg, generated_audio],
+            outputs=[generate_text, text_file, generate_msg, generated_audio],
         )
 
         gr.HTML("""
