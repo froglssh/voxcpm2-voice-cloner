@@ -202,20 +202,7 @@ def on_save(audio_mic, audio_upload, voice_name):
         ), build_voice_update(name)
     except Exception as e:
         return f"❌ 儲存失敗：{e}", build_voice_update()
-def on_generate(
-    voice_name,
-    text_input,
-    uploaded_text_file,
-    inference_timesteps,
-    cfg_value,
-    denoise,
-    normalize,
-    pitch,
-    speed,
-    eq_mode,
-    emotion,
-    rhythm,
-):
+def on_generate(voice_name, text_input, uploaded_text_file):
     if not voice_name:
         return "⚠️ 請先錄製或選擇一個聲音。", None
 
@@ -245,25 +232,7 @@ def on_generate(
         voice_name,
         "--output",
         output_path,
-        "--inference-timesteps",
-        str(int(inference_timesteps)),
-        "--cfg-value",
-        str(float(cfg_value)),
-        "--pitch",
-        str(float(pitch)),
-        "--speed",
-        str(float(speed)),
-        "--eq-mode",
-        eq_mode,
-        "--emotion",
-        emotion,
-        "--rhythm",
-        rhythm,
     ]
-    if denoise:
-        command.append("--denoise")
-    if normalize:
-        command.append("--normalize")
 
     try:
         result = subprocess.run(
@@ -340,65 +309,9 @@ def build_ui():
                     elem_classes="compact-status",
                 )
 
-            with gr.Column():
-                with gr.Column(elem_classes="step-box"):
-                    gr.Markdown("### 2. 請念這段文字", elem_classes="compact-title")
-                    gr.HTML(sample_text_html(sample_text))
-
-                with gr.Column(elem_classes="step-box"):
-                    gr.Markdown("### 4. 參數調整", elem_classes="compact-title")
-                    with gr.Accordion("📥 輸入與模型設定 (品質與速度)", open=False):
-                        with gr.Row():
-                            inference_timesteps = gr.Slider(
-                                label="聲音精緻度 (步數)",
-                                minimum=5,
-                                maximum=50,
-                                step=1,
-                                value=10,
-                            )
-                            cfg_value = gr.Slider(
-                                label="聲音還原度 (CFG)",
-                                minimum=1.0,
-                                maximum=5.0,
-                                step=0.1,
-                                value=2.0,
-                            )
-                        with gr.Row():
-                            denoise = gr.Checkbox(label="降噪參考音", value=False)
-                            normalize = gr.Checkbox(label="文字正規化", value=False)
-
-                    with gr.Accordion("📤 輸出與後處理設定 (聲音效果)", open=False):
-                        with gr.Row():
-                            pitch = gr.Slider(
-                                label="音調調整 (半音)",
-                                minimum=-5.0,
-                                maximum=5.0,
-                                step=0.5,
-                                value=0.0,
-                            )
-                            speed = gr.Slider(
-                                label="語音速度 (1.0為正常)",
-                                minimum=0.5,
-                                maximum=2.0,
-                                step=0.1,
-                                value=1.0,
-                            )
-                        with gr.Row():
-                            eq_mode = gr.Dropdown(
-                                choices=[("預設 (無)", "none"), ("清晰高音", "clarity"), ("溫慢低音", "warm"), ("廣播電話", "telephone")],
-                                value="none",
-                                label="音質/等化器",
-                            )
-                            emotion = gr.Dropdown(
-                                choices=[("預設", "none"), ("歡快", "laughter"), ("無奈", "sigh"), ("緊張", "gasp")],
-                                value="none",
-                                label="情緒",
-                            )
-                            rhythm = gr.Dropdown(
-                                choices=[("預設", "none"), ("自然停頓", "uv_break"), ("多停頓", "lbreak")],
-                                value="none",
-                                label="節奏",
-                            )
+            with gr.Column(elem_classes="step-box"):
+                gr.Markdown("### 2. 請念這段文字", elem_classes="compact-title")
+                gr.HTML(sample_text_html(sample_text))
 
             with gr.Column(elem_classes="step-box"):
                 gr.Markdown("### 3. 生成語音", elem_classes="compact-title")
@@ -465,15 +378,6 @@ def build_ui():
                 voice_dropdown,
                 generate_text,
                 text_file,
-                inference_timesteps,
-                cfg_value,
-                denoise,
-                normalize,
-                pitch,
-                speed,
-                eq_mode,
-                emotion,
-                rhythm,
             ],
             outputs=[generate_msg, generated_audio],
         )
