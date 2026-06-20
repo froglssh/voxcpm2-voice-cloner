@@ -478,12 +478,18 @@ def build_ui():
             outputs=[generate_msg, generated_audio],
         )
 
-        def on_clear():
+        def on_clear(audio_path):
+            if audio_path and os.path.exists(audio_path):
+                try:
+                    os.remove(audio_path)
+                    gr.Info("🗑️ 已從系統中刪除生成音檔。")
+                except Exception as e:
+                    gr.Warning(f"❌ 刪除實體檔案失敗：{e}")
             return "", None
 
         clear_btn.click(
             fn=on_clear,
-            inputs=[],
+            inputs=[generated_audio],
             outputs=[generate_msg, generated_audio],
         )
 
